@@ -1862,13 +1862,10 @@ export default function RoofRayChat() {
         solarContext: {
           ...(analysis || {}),
           userInputs: {
-            name,
-            roofAreaSqFt: roofArea,
-            roofType,
-            monthlyBillInr: monthlyBill,
-            applianceDetails,
-            connectionType,
-            ownership,
+            // Use the completed intake snapshot passed by the caller. React state
+            // may still be one render behind when the final answer triggers report
+            // generation, which previously sent null fields to /api/chat.
+            ...reportInputs,
             goal: reportGoal,
             roofPhotoDataUrl: roofPhotoOverride || roofPhotoDataUrl || undefined,
           },
