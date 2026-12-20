@@ -2054,9 +2054,11 @@ export default function RoofRayChat() {
       }
     } else if (nextReportFlow && nextApplianceStep >= 6 && nextConnectionType === null) {
       // Accept common typing mistakes such as "resdential" as well as Gujarati/Roman Gujarati answers.
-      const connectionAnswer = normalized.replace(/[\\s_-]+/g, "");
-      if (/res(?:i)?dential/.test(connectionAnswer) || normalized.includes("ghar") || normalized.includes("home") || content.includes("ઘર") || content.includes("રહેણાંક")) nextConnectionType = "Residential";
-      else if (/com+ercial|comercial/.test(connectionAnswer) || normalized.includes("dukan") || normalized.includes("business") || content.includes("દુકાન") || content.includes("વ્યવસાયિક")) nextConnectionType = "Commercial";
+      // Remove whitespace and separators only. The previous character class
+      // accidentally removed the letter "s", so "residential" was never matched.
+      const connectionAnswer = normalized.replace(/[\s_-]+/g, "");
+      if (/^res(?:i)?dential$/.test(connectionAnswer) || normalized.includes("ghar") || normalized.includes("home") || content.includes("ઘર") || content.includes("રહેણાંક")) nextConnectionType = "Residential";
+      else if (/^commercial$/.test(connectionAnswer) || /^com+ercial$/.test(connectionAnswer) || normalized.includes("dukan") || normalized.includes("business") || content.includes("દુકાન") || content.includes("વ્યવસાયિક")) nextConnectionType = "Commercial";
       else if (normalized.includes("other") || content.includes("અન્ય")) nextConnectionType = "Other";
       if (nextConnectionType) setConnectionType(nextConnectionType);
     } else if (nextReportFlow && nextConnectionType !== null && nextOwnership === null) {
